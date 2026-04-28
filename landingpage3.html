@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inmobiliaria Moderna | Encuentra tu hogar ideal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; overflow-x: hidden; }
+        
+        /* ==================== HERO SPLIT EFFECTS ==================== */
+        .hero-split-wrapper {
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+        .split-container {
+            display: flex;
+            width: 110%; /* Compensa el sesgo (skew) para no dejar bordes vacíos */
+            margin-left: -5%;
+            height: 85vh;
+            overflow: hidden;
+        }
+        .split-item {
+            flex: 1;
+            transform: skewX(-15deg); /* Figura diagonal */
+            position: relative;
+            overflow: hidden;
+            transition: flex 0.6s cubic-bezier(0.25, 0.8, 0.25, 1), filter 0.5s ease;
+            filter: grayscale(80%) brightness(0.6);
+            cursor: pointer;
+            border-right: 3px solid white;
+            border-left: 3px solid white;
+        }
+        .split-item:first-child { border-left: none; }
+        .split-item:last-child { border-right: none; }
+        
+        /* Efectos Hover del contenedor y los items */
+        .split-container:hover .split-item {
+            filter: grayscale(90%) brightness(0.4);
+        }
+        .split-container .split-item:hover {
+            flex: 1.6; /* Se sobresalta / expande */
+            filter: grayscale(0%) brightness(1) !important;
+            z-index: 10;
+        }
+
+        .split-content {
+            transform: skewX(15deg); /* Endereza el contenido interno */
+            position: absolute;
+            top: 0; 
+            left: -20%; 
+            width: 140%; 
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.6s ease;
+        }
+        
+        .split-item:hover .split-content {
+            transform: skewX(15deg) scale(1.05); /* Ligero zoom al contenido */
+        }
+
+        .hero-badge {
+            background: rgba(230, 230, 230, 0.95);
+            color: #111;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .split-item:hover .hero-badge {
+            background: #ffffff;
+            transform: translateY(-5px);
+        }
+        
+        .hero-text {
+            color: #fff;
+            text-shadow: 1px 2px 6px rgba(0,0,0,0.9);
+            font-weight: 600;
+            text-align: center;
+            padding: 0 30px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Responsividad para móviles (se anulan los sesgos para verse bien en celular) */
+        @media (max-width: 768px) {
+            .split-container {
+                flex-direction: column;
+                width: 100%;
+                margin-left: 0;
+                height: 90vh;
+            }
+            .split-item {
+                transform: skewX(0);
+                height: 33.33%;
+                border: none;
+                border-bottom: 2px solid white;
+            }
+            .split-item:last-child { border-bottom: none; }
+            .split-content {
+                transform: skewX(0);
+                width: 100%;
+                left: 0;
+            }
+            .split-item:hover .split-content {
+                transform: scale(1.05);
+            }
+        }
+
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased pt-20">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-40 top-0 bg-white shadow-md transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="navigate('home')">
+                    <i class="fas fa-home text-blue-600 text-3xl mr-2"></i>
+                    <span class="font-bold text-2xl text-gray-900">Inmo<span class="text-blue-600">Pro</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#" onclick="navigate('home')" class="text-gray-700 hover:text-blue-600 font-medium transition">Inicio</a>
+                    
+                    <a href="#" onclick="navigate('properties-view', 'all')" class="text-gray-700 hover:text-blue-600 font-medium transition">Propiedades</a>
+                    
+                    <a href="#nosotros" onclick="navigate('home')" class="text-gray-700 hover:text-blue-600 font-medium transition">Nosotros</a>
+                
+                    <!-- DROPDOWN SERVICIOS CORREGIDO -->
+                    <div class="relative group h-full flex items-center">
+                        <button class="text-gray-700 hover:text-blue-600 font-medium transition flex items-center gap-1 py-4">
+                            Servicios
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+
+
+                        <!-- Usamos top-full y pt-2 en un contenedor para que no haya huecos "vacíos" al pasar el cursor -->
+                        <div class="absolute left-0 top-full pt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-200 z-50">
+                            <div class="bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden">
+                                <a href="#" onclick="navigate('view-servicio-compra')" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition">
+                                    Compra
+                                </a>
+                                <a href="#" onclick="navigate('view-servicio-alquiler')" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition">
+                                    Alquiler
+                                </a>
+                                <a href="#" onclick="navigate('view-servicio-venta')" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition">
+                                    Venta
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <a href="#" onclick="navigate('home')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Inicio</a>
+            <a href="#" onclick="navigate('properties-view', 'all')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Propiedades</a>
+            <a href="#nosotros" onclick="navigate('home')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Nosotros</a>
+            <a href="#contacto" onclick="navigate('home')" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Contacto</a>
+        </div>
+    </nav>
+      
+
+    <!-- VIEWS CONTAINER -->
+    <div id="app">
+        <!-- ==================== VIEW: SERVICIO COMPRA ==================== -->
+<div id="view-servicio-compra" class="view-section hidden bg-white min-h-screen pt-10">
+    <div class="flex flex-col md:flex-row items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 gap-12">
+        <div class="md:w-1/2 mt-10 md:mt-0">
+            <span class="text-blue-600 font-semibold tracking-wider uppercase text-sm">Servicio Exclusivo</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mt-2 mb-6 leading-tight">Encuentra la casa de <span class="text-blue-600">tus sueños</span></h1>
+            <p class="text-lg text-gray-600 mb-8 leading-relaxed">En InmoPro te acompañamos en cada paso. Nuestro equipo de expertos te asesorará de forma personalizada, mostrándote las mejores opciones del mercado que se ajusten a tu presupuesto y necesidades.</p>
+            
+            <ul class="space-y-4 mb-10 text-gray-600">
+                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3 text-xl"></i> Asesoría legal y financiera incluida</li>
+                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3 text-xl"></i> Catálogo de propiedades verificadas</li>
+                <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3 text-xl"></i> Negociación transparente y segura</li>
+            </ul>
+
+
+            <button onclick="navigate('properties-view', 'Venta')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl transition duration-300 shadow-lg hover:shadow-blue-500/30 flex items-center gap-3 text-lg w-full md:w-auto justify-center">
+                <i class="fas fa-home"></i> Ver propiedades en venta
+            </button>
+        </div>
+        <div class="md:w-1/2 relative">
+            <!-- Cuadro decorativo de fondo -->
+            <div class="absolute inset-0 bg-blue-100 transform translate-x-4 translate-y-4 rounded-3xl -z-10"></div>
+            <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Comprar casa" class="rounded-3xl shadow-2xl object-cover h-[500px] w-full">
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== VIEW: SERVICIO ALQUILER ==================== -->
+<div id="view-servicio-alquiler" class="view-section hidden bg-gray-50 min-h-screen pt-10">
+    <!-- Usamos flex-row-reverse para intercalar el diseño respecto a la vista de compra -->
+    <div class="flex flex-col md:flex-row-reverse items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 gap-12">
+        <div class="md:w-1/2 mt-10 md:mt-0">
+            <span class="text-indigo-600 font-semibold tracking-wider uppercase text-sm">Tu Nuevo Hogar</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mt-2 mb-6 leading-tight">Alquiler <span class="text-indigo-600">rápido y seguro</span></h1>
+            <p class="text-lg text-gray-600 mb-8 leading-relaxed">Encuentra el espacio perfecto para ti. Tenemos una amplia cartera de casas, departamentos y locales comerciales en alquiler. Garantizamos procesos rápidos, transparentes y seguros para que te mudes sin complicaciones.</p>
+            
+            <div class="grid grid-cols-2 gap-6 mb-10">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <i class="fas fa-bolt text-indigo-500 text-3xl mb-3"></i>
+                    <h4 class="font-bold text-gray-900">Proceso Ágil</h4>
+                    <p class="text-sm text-gray-500 mt-1">Aprobación en 24 horas laborables.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <i class="fas fa-shield-alt text-indigo-500 text-3xl mb-3"></i>
+                    <h4 class="font-bold text-gray-900">Contratos Claros</h4>
+                    <p class="text-sm text-gray-500 mt-1">Sin letras pequeñas ni sorpresas.</p>
+                </div>
+            </div>
+
+
+            <button onclick="navigate('properties-view', 'Alquiler')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl transition duration-300 shadow-lg hover:shadow-indigo-500/30 flex items-center gap-3 text-lg w-full md:w-auto justify-center">
+                <i class="fas fa-key"></i> Ver propiedades para alquilar
+            </button>
+        </div>
+        <div class="md:w-1/2 relative">
+            <div class="absolute inset-0 bg-indigo-100 transform -translate-x-4 translate-y-4 rounded-3xl -z-10"></div>
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Alquilar departamento" class="rounded-3xl shadow-2xl object-cover h-[500px] w-full">
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== VIEW: SERVICIO VENTA ==================== -->
+<div id="view-servicio-venta" class="view-section hidden bg-white min-h-screen">
+    <!-- Hero Section de Venta (Con imagen de fondo oscura y elegante) -->
+    <div class="relative bg-blue-900 text-white overflow-hidden pt-20">
+        <div class="absolute inset-0 opacity-30 bg-[url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-900 via-blue-900/90 to-transparent"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+            <div class="max-w-2xl">
+                <span class="inline-block py-1 px-4 rounded-full bg-blue-500/30 text-blue-200 text-sm font-semibold tracking-wider mb-4 border border-blue-400/50">Vende sin estrés</span>
+                <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">Vende tu propiedad al <span class="text-blue-400">mejor precio</span></h1>
+                <p class="text-xl text-gray-300 mb-10 leading-relaxed">Confía la venta de tu inmueble a profesionales. Maximiza tus ganancias y vende en tiempo récord con nuestra estrategia de marketing inmobiliario avanzado.</p>
+                <a href="#formulario-venta-directo" class="inline-flex items-center justify-center bg-white text-blue-900 hover:bg-gray-100 font-bold py-4 px-8 rounded-xl transition duration-300 shadow-xl text-lg">
+                    ¡Quiero vender mi propiedad! <i class="fas fa-arrow-down ml-3"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Sección del Formulario Modernizado -->
+    <div class="bg-gray-50 py-20" id="formulario-venta-directo" style="scroll-margin-top: 80px;">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-gray-100">
+                
+                <!-- Lado del Formulario -->
+                <div class="p-8 md:p-14 md:w-1/2 flex flex-col justify-center">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-3">Inicia el proceso hoy</h2>
+                        <p class="text-gray-500">Llena el formulario y un agente asociado se pondrá en contacto contigo en menos de 24 horas.</p>
+                    </div>
+                    
+                    <form onsubmit="handleFormSubmit(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-semibold mb-2">Nombre</label>
+                                <input type="text" placeholder="Tu nombre" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-semibold mb-2">Apellido</label>
+                                <input type="text" placeholder="Tu apellido" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <i class="fas fa-envelope text-gray-400"></i>
+                                </div>
+                                <input type="email" placeholder="correo@ejemplo.com" required class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-semibold mb-2">Teléfono</label>
+                                <div class="flex">
+                                    <select class="px-3 py-3 bg-gray-100 border border-gray-200 border-r-0 rounded-l-xl focus:outline-none text-sm text-gray-600 font-medium">
+                                        <option>🇪🇨 +593</option>
+                                    </select>
+                                    <input type="tel" placeholder="Tu número" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-r-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-semibold mb-2">Ciudad</label>
+                                <input type="text" placeholder="Ej. Quito" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Tipo de propiedad a vender</label>
+                            <div class="relative">
+                                <select class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white appearance-none transition-colors">
+                                    <option>Departamento</option>
+                                    <option>Casa</option>
+                                    <option>Terreno</option>
+                                    <option>Local Comercial</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                                    <i class="fas fa-chevron-down text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl mt-6 transition duration-300 shadow-lg shadow-blue-500/30 flex justify-center items-center gap-2 text-lg">
+                            <span>Enviar solicitud</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Lado de la Imagen -->
+                <div class="md:w-1/2 relative hidden md:block">
+                    <!-- Overlay oscuro degradado para texto flotante -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10"></div>
+                    <img src="https://images.unsplash.com/photo-1556912167-154cf8b3f273?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Asesor inmobiliario cerrando trato" class="w-full h-full object-cover">
+                    
+                    <!-- Tarjeta flotante de "Trust Badge" -->
+                    <div class="absolute bottom-10 left-10 right-10 z-20 bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl text-white">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-2xl shadow-lg">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xl">Valoración Gratuita</h4>
+                                <p class="text-sm text-gray-200 mt-1">Evaluamos el precio real de tu propiedad en el mercado actual sin ningún costo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        
+        <!-- ==================== VIEW: HOME ==================== -->
+        <div id="home" class="view-section">
+            
+            <!-- NUEVO HERO DIAGONAL -->
+            <header class="hero-split-wrapper">
+                <div class="split-container">
+                    <!-- Comprar -->
+                    <div class="split-item" onclick="navigate('properties-view', 'Venta')">
+                        <div class="split-content" style="background-image: url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');">
+                            <div class="hero-badge">Comprar</div>
+                            <div class="hero-text">Compra el hogar de tus sueños...</div>
+                        </div>
+                    </div>
+                    <!-- Alquilar -->
+                    <div class="split-item" onclick="navigate('properties-view', 'Alquiler')">
+                        <div class="split-content" style="background-image: url('https://images.unsplash.com/photo-1556156653-e5a7c69cc263?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');">
+                            <div class="hero-badge">Alquilar</div>
+                            <div class="hero-text">Encuentra el inquilino perfecto o el lugar ideal.</div>
+                        </div>
+                    </div>
+                    <!-- Vender -->
+                    <div class="split-item" onclick="handleVenderClick()">
+                        <div class="split-content" style="background-image: url('https://images.unsplash.com/photo-1582407947304-fd86f028f716?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');">
+                            <div class="hero-badge">Vender</div>
+                            <div class="hero-text">Te ayudamos a vender tu propiedad rápido.</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Propiedades Destacadas -->
+            <section class="py-20 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl font-bold text-gray-900">Propiedades Destacadas</h2>
+                        <div class="w-20 h-1 bg-blue-600 mx-auto mt-4"></div>
+                    </div>
+                    <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- JS injected cards -->
+                    </div>
+                    <div class="text-center mt-10">
+                        <button onclick="navigate('properties-view', 'all')" class="text-blue-600 font-semibold hover:text-blue-800 transition">Ver todas las propiedades &rarr;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sobre Nosotros -->
+            <section id="nosotros" class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-12">
+                    <div class="md:w-1/2">
+                        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Sobre nosotros" class="rounded-xl shadow-xl">
+                    </div>
+                    <div class="md:w-1/2">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">Sobre Nosotros</h2>
+                        <div class="w-16 h-1 bg-blue-600 mb-6"></div>
+                        <p class="text-gray-600 mb-4">Somos una agencia inmobiliaria líder con más de 15 años de experiencia conectando familias con sus hogares ideales. Nuestro compromiso es brindarte un servicio transparente, ágil y profesional.</p>
+                        <h3 class="font-semibold text-lg text-gray-800 mt-6">Nuestra Misión</h3>
+                        <p class="text-gray-600 mb-4">Facilitar el proceso de compra, venta o alquiler de inmuebles mediante un asesoramiento personalizado y de excelencia.</p>
+                        <h3 class="font-semibold text-lg text-gray-800">Nuestra Visión</h3>
+                        <p class="text-gray-600">Ser la agencia inmobiliaria de referencia a nivel nacional, reconocida por nuestra innovación, confianza y resultados.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Servicios -->
+<section id="servicios" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Nuestros Servicios</h2>
+            <div class="w-24 h-1 bg-blue-600 mx-auto mt-6 rounded-full"></div>
+            <p class="mt-6 text-gray-600 max-w-2xl mx-auto text-lg">Ofrecemos soluciones inmobiliarias integrales diseñadas para satisfacer tus necesidades, ya sea que busques tu nuevo hogar o desees vender una propiedad.</p>
+        </div>
+        
+        <!-- Grid de 3 columnas para que las tarjetas se vean más grandes y proporcionales -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+            
+            <!-- Tarjeta Compra -->
+            <div onclick="navigate('view-servicio-compra')" class="group bg-white p-10 rounded-2xl shadow-sm hover:shadow-2xl hover:-translate-y-2 border border-gray-100 transition-all duration-300 cursor-pointer flex flex-col items-center">
+                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors duration-300">
+                    <i class="fas fa-search-location text-4xl text-blue-600 group-hover:text-white transition-colors duration-300"></i>
+                </div>
+                <h3 class="font-bold text-2xl mb-4 text-gray-900">Compra</h3>
+                <p class="text-gray-500 text-base mb-6 leading-relaxed">Te ayudamos a encontrar la propiedad perfecta. Asesoría personalizada en cada etapa, desde la búsqueda hasta la firma.</p>
+                <span class="text-blue-600 font-semibold group-hover:text-blue-800 flex items-center gap-2 mt-auto">
+                    Conocer más <i class="fas fa-arrow-right text-sm transform group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </div>
+
+            <!-- Tarjeta Alquiler -->
+            <div onclick="navigate('view-servicio-alquiler')" class="group bg-white p-10 rounded-2xl shadow-sm hover:shadow-2xl hover:-translate-y-2 border border-gray-100 transition-all duration-300 cursor-pointer flex flex-col items-center">
+                <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mb-6 group-hover:bg-indigo-600 transition-colors duration-300">
+                    <i class="fas fa-key text-4xl text-indigo-600 group-hover:text-white transition-colors duration-300"></i>
+                </div>
+                <h3 class="font-bold text-2xl mb-4 text-gray-900">Alquiler</h3>
+                <p class="text-gray-500 text-base mb-6 leading-relaxed">Encuentra el lugar ideal para rentar rápidamente o gestionamos tu propiedad para conseguir al mejor inquilino.</p>
+                <span class="text-indigo-600 font-semibold group-hover:text-indigo-800 flex items-center gap-2 mt-auto">
+                    Conocer más <i class="fas fa-arrow-right text-sm transform group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </div>
+
+            <!-- Tarjeta Venta -->
+            <div onclick="navigate('view-servicio-venta')" class="group bg-white p-10 rounded-2xl shadow-sm hover:shadow-2xl hover:-translate-y-2 border border-gray-100 transition-all duration-300 cursor-pointer flex flex-col items-center">
+                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors duration-300">
+                    <i class="fas fa-handshake text-4xl text-blue-600 group-hover:text-white transition-colors duration-300"></i>
+                </div>
+                <h3 class="font-bold text-2xl mb-4 text-gray-900">Venta</h3>
+                <p class="text-gray-500 text-base mb-6 leading-relaxed">Vende tu inmueble al mejor precio del mercado. Nos encargamos del marketing, visitas y todo el proceso legal.</p>
+                <span class="text-blue-600 font-semibold group-hover:text-blue-800 flex items-center gap-2 mt-auto">
+                    Conocer más <i class="fas fa-arrow-right text-sm transform group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+            <!-- Contacto -->
+            <section id="contacto" class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row gap-12">
+                        <div class="md:w-1/2">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-4">Contáctanos</h2>
+                            <div class="w-16 h-1 bg-blue-600 mb-8"></div>
+                            <p class="text-gray-600 mb-6">¿Tienes alguna duda o quieres agendar una visita? Escríbenos y te responderemos a la brevedad.</p>
+                            <div class="space-y-4 text-gray-600">
+                                <p><i class="fas fa-map-marker-alt w-6 text-blue-600"></i> Av. Principal 123, Ciudad de México</p>
+                                <p><i class="fas fa-phone w-6 text-blue-600"></i> +52 (55) 1234-5678</p>
+                                <p><i class="fas fa-envelope w-6 text-blue-600"></i> info@inmopro.com</p>
+                            </div>
+                        </div>
+                        <div class="md:w-1/2 bg-gray-50 p-8 rounded-xl shadow-sm">
+                            <form id="contact-form" onsubmit="handleFormSubmit(event)">
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Nombre Completo</label>
+                                    <input type="text" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Correo Electrónico</label>
+                                    <input type="email" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2">Mensaje</label>
+                                    <textarea id="contact-message" rows="4" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition">Enviar Mensaje</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== VIEW: PROPERTIES LIST ==================== -->
+        <div id="properties-view" class="view-section hidden py-10 bg-gray-50 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- SELECTOR DE TRANSACCIÓN (COMPRAR / ALQUILAR) -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-4 md:mb-0">Nuestras Propiedades</h1>
+                    
+                    <div class="inline-flex bg-gray-200 rounded-lg p-1 shadow-inner">
+                        <button id="btn-trans-all" onclick="setTransactionFilter('all')" class="px-6 py-2 rounded-md bg-white shadow font-bold text-blue-600 transition">Todos</button>
+                        <button id="btn-trans-Venta" onclick="setTransactionFilter('Venta')" class="px-6 py-2 rounded-md font-medium text-gray-600 hover:text-blue-600 transition">Comprar</button>
+                        <button id="btn-trans-Alquiler" onclick="setTransactionFilter('Alquiler')" class="px-6 py-2 rounded-md font-medium text-gray-600 hover:text-blue-600 transition">Alquilar</button>
+                    </div>
+                </div>
+                
+                <!-- Filtros Secundarios -->
+                <div class="bg-white p-6 rounded-xl shadow-sm mb-10 flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
+                        <select id="filter-location" class="w-full border-gray-300 border rounded-lg p-2" onchange="filterProperties()">
+                            <option value="all">Todas</option>
+                            <option value="Norte">Norte</option>
+                            <option value="Sur">Sur</option>
+                            <option value="Centro">Centro</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Inmueble</label>
+                        <select id="filter-type" class="w-full border-gray-300 border rounded-lg p-2" onchange="filterProperties()">
+                            <option value="all">Todos</option>
+                            <option value="Casa">Casa</option>
+                            <option value="Departamento">Departamento</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Precio Máximo</label>
+                        <select id="filter-price" class="w-full border-gray-300 border rounded-lg p-2" onchange="filterProperties()">
+                            <option value="all">Sin límite</option>
+                            <option value="50000">Hasta $50,000</option>
+                            <option value="200000">Hasta $200,000</option>
+                            <option value="500000">Hasta $500,000</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Lista de Propiedades -->
+                <div id="all-properties-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW: PROPERTY DETAIL ==================== -->
+        <div id="property-detail-view" class="view-section hidden py-10 bg-gray-50 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <button onclick="navigate('properties-view')" class="text-blue-600 hover:text-blue-800 font-medium mb-6 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Volver a propiedades
+                </button>
+                <div id="detail-content"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-10 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-bold mb-4">Inmo<span class="text-blue-500">Pro</span></h3>
+            <p class="text-gray-400 text-sm mb-4">&copy; 2026 InmoPro. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="#" class="whatsapp-btn bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center text-3xl shadow-lg hover:bg-green-600 transition">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Application Logic -->
+    <script>
+        // ESTADO GLOBAL
+        let currentTransactionType = 'all';
+
+        // Datos simulados de propiedades (Añadido el campo 'transaction')
+        const properties =[
+            {
+                id: 1,
+                title: "Residencia Moderna con Piscina",
+                type: "Casa",
+                transaction: "Venta",
+                price: 450000,
+                location: "Norte",
+                bedrooms: 4,
+                bathrooms: 3,
+                size: 320,
+                description: "Espectacular residencia de diseño moderno. Cuenta con amplios ventanales, cocina equipada, jardín privado y piscina.",
+                image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                featured: true
+            },
+            {
+                id: 2,
+                title: "Departamento de Lujo Centro",
+                type: "Departamento",
+                transaction: "Alquiler",
+                price: 2500,
+                location: "Centro",
+                bedrooms: 2,
+                bathrooms: 2,
+                size: 110,
+                description: "Moderno departamento en pleno centro de la ciudad para alquiler. Excelentes vistas panorámicas, gimnasio en el edificio.",
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                featured: true
+            },
+            {
+                id: 3,
+                title: "Casa Familiar con Jardín",
+                type: "Casa",
+                transaction: "Venta",
+                price: 180000,
+                location: "Sur",
+                bedrooms: 3,
+                bathrooms: 2,
+                size: 200,
+                description: "Acogedora casa ideal para familias. Ubicada cerca de escuelas y parques. Cuenta con un amplio patio trasero.",
+                image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                featured: true
+            },
+            {
+                id: 4,
+                title: "Loft Minimalista",
+                type: "Departamento",
+                transaction: "Alquiler",
+                price: 1200,
+                location: "Centro",
+                bedrooms: 1,
+                bathrooms: 1,
+                size: 75,
+                description: "Loft de diseño minimalista ideal para solteros o parejas en renta.",
+                image: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                featured: false
+            }
+        ];
+
+        const formatPrice = (price, transaction) => {
+            const num = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
+            return transaction === 'Alquiler' ? `${num} / mes` : num;
+        };
+
+        const generateCard = (prop) => `
+            <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden flex flex-col">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="${prop.image}" alt="${prop.title}" class="w-full h-full object-cover hover:scale-110 transition duration-500">
+                    <div class="absolute top-4 left-4 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">${prop.transaction}</div>
+                    <div class="absolute top-4 right-4 bg-gray-900 text-white text-xs font-bold px-3 py-1 rounded-full">${prop.type}</div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-blue-600 font-bold text-xl mb-2">${formatPrice(prop.price, prop.transaction)}</div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2 line-clamp-1">${prop.title}</h3>
+                    <p class="text-gray-500 text-sm mb-4"><i class="fas fa-map-marker-alt mr-2"></i> Zona ${prop.location}</p>
+                    <div class="flex justify-between border-t border-gray-100 pt-4 mt-auto mb-4 text-gray-600 text-sm">
+                        <span><i class="fas fa-bed mr-1"></i> ${prop.bedrooms}</span>
+                        <span><i class="fas fa-bath mr-1"></i> ${prop.bathrooms}</span>
+                        <span><i class="fas fa-vector-square mr-1"></i> ${prop.size} m²</span>
+                    </div>
+                    <button onclick="showPropertyDetail(${prop.id})" class="block w-full text-center border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-medium py-2 rounded transition">Ver detalle</button>
+                </div>
+            </div>
+        `;
+
+        const initHome = () => {
+            const grid = document.getElementById('featured-grid');
+            const featured = properties.filter(p => p.featured);
+            grid.innerHTML = featured.map(generateCard).join('');
+        };
+
+        // Función para cambiar visualmente el botón de Transacción y guardar el estado
+        const setTransactionFilter = (type) => {
+            currentTransactionType = type;
+            
+            ['all', 'Venta', 'Alquiler'].forEach(t => {
+                const btn = document.getElementById('btn-trans-' + t);
+                if(t === type) {
+                    btn.className = "px-6 py-2 rounded-md bg-white shadow font-bold text-blue-600 transition";
+                } else {
+                    btn.className = "px-6 py-2 rounded-md font-medium text-gray-600 hover:text-blue-600 transition";
+                }
+            });
+            filterProperties();
+        };
+
+        const renderProperties = (props) => {
+            const grid = document.getElementById('all-properties-grid');
+            if(props.length === 0){
+                grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-10 text-lg">No se encontraron propiedades con estos filtros.</p>`;
+                return;
+            }
+            grid.innerHTML = props.map(generateCard).join('');
+        };
+
+        const filterProperties = () => {
+            const loc = document.getElementById('filter-location').value;
+            const type = document.getElementById('filter-type').value;
+            const price = document.getElementById('filter-price').value;
+
+            let filtered = properties;
+
+            // Filtro por Transacción (Botones superiores)
+            if (currentTransactionType !== 'all') {
+                filtered = filtered.filter(p => p.transaction === currentTransactionType);
+            }
+
+            // Filtros selectores
+            if (loc !== 'all') filtered = filtered.filter(p => p.location === loc);
+            if (type !== 'all') filtered = filtered.filter(p => p.type === type);
+            if (price !== 'all') filtered = filtered.filter(p => p.price <= parseInt(price));
+
+            renderProperties(filtered);
+        };
+
+        const showPropertyDetail = (id) => {
+            const prop = properties.find(p => p.id === id);
+            if(!prop) return;
+
+            const container = document.getElementById('detail-content');
+            container.innerHTML = `
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="h-96 w-full relative">
+                        <img src="${prop.image}" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-6">
+                            <span class="bg-blue-600 text-white text-sm font-bold px-3 py-1 rounded-full uppercase mb-3 inline-block">Para ${prop.transaction}</span>
+                            <h2 class="text-3xl font-bold text-white">${prop.title}</h2>
+                            <p class="text-gray-200 text-lg"><i class="fas fa-map-marker-alt"></i> Zona ${prop.location}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row p-6 md:p-10 gap-10">
+                        <div class="md:w-2/3">
+                            <div class="flex flex-wrap gap-4 mb-8">
+                                <div class="bg-blue-50 text-blue-700 px-4 py-3 rounded-lg font-bold text-xl">${formatPrice(prop.price, prop.transaction)}</div>
+                                <div class="bg-gray-50 text-gray-700 px-4 py-3 rounded-lg flex items-center gap-2"><i class="fas fa-home"></i> ${prop.type}</div>
+                                <div class="bg-gray-50 text-gray-700 px-4 py-3 rounded-lg flex items-center gap-2"><i class="fas fa-bed"></i> ${prop.bedrooms} Hab.</div>
+                                <div class="bg-gray-50 text-gray-700 px-4 py-3 rounded-lg flex items-center gap-2"><i class="fas fa-bath"></i> ${prop.bathrooms} Baños</div>
+                                <div class="bg-gray-50 text-gray-700 px-4 py-3 rounded-lg flex items-center gap-2"><i class="fas fa-vector-square"></i> ${prop.size} m²</div>
+                            </div>
+                            
+                            <h3 class="text-2xl font-bold mb-4">Descripción</h3>
+                            <p class="text-gray-600 mb-8 leading-relaxed">${prop.description}</p>
+                        </div>
+                        
+                        <div class="md:w-1/3">
+                            <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 sticky top-24">
+                                <h3 class="text-xl font-bold mb-4">Me interesa esta propiedad</h3>
+                                <form onsubmit="handleFormSubmit(event)">
+                                    <div class="mb-3">
+                                        <input type="text" placeholder="Nombre completo" required class="w-full px-4 py-2 border rounded focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <div class="mb-3">
+                                        <input type="email" placeholder="Correo electrónico" required class="w-full px-4 py-2 border rounded focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <div class="mb-3">
+                                        <input type="tel" placeholder="Teléfono" required class="w-full px-4 py-2 border rounded focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <div class="mb-4">
+                                        <textarea rows="3" required class="w-full px-4 py-2 border rounded focus:outline-none focus:border-blue-500">Hola, me interesa la propiedad "${prop.title}". Me gustaría recibir más información.</textarea>
+                                    </div>
+                                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition">Solicitar Información</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            navigate('property-detail-view');
+        };
+
+        // Función de navegación principal con soporte para filtros directos
+        const navigate = (viewId, transactionType = null) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            if(viewId === 'properties-view') {
+                // Si viene desde los botones del inicio (Comprar/Alquilar), setea el filtro antes de renderizar
+                if(transactionType) {
+                    setTransactionFilter(transactionType);
+                } else {
+                    renderProperties(properties);
+                }
+            }
+        };
+
+        // Funcionalidad para el botón Vender en el Hero
+        const handleVenderClick = () => {
+            navigate('home');
+            setTimeout(() => {
+                document.getElementById('contacto').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('contact-message').value = "Hola, estoy interesado en VENDER mi propiedad. Por favor contáctenme.";
+            }, 100);
+        };
+
+        const handleFormSubmit = (e) => {
+            e.preventDefault();
+            alert("¡Mensaje enviado con éxito! Un asesor se pondrá en contacto contigo.");
+            e.target.reset();
+        };
+
+        window.onload = () => {
+            initHome();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!-- Estructura de servicio-venta.html -->
+<section class="servicio-detalle">
+    <h1>Vende tu Propiedad con Nosotros</h1>
+    <p>Confía la venta de tu inmueble a profesionales. Maximiza tus ganancias y vende en tiempo récord con nuestra estrategia de marketing inmobiliario...</p>
+    
+    <!-- Este botón redirige al formulario en la misma página usando el ID -->
+    <a href="#formulario-venta" class="btn-accion">¡Quiero vender mi propiedad!</a>
+  </section>
+  
+  <!-- Sección del Formulario (Basado en tu segunda imagen) -->
+  <section id="formulario-venta" class="seccion-formulario-venta">
+    <div class="contenedor-formulario">
+      <div class="info-formulario">
+        <h2>Vende tu propiedad</h2>
+        <p>Llena el formulario y un asesor se pondrá en contacto contigo para continuar con el proceso.</p>
+        
+        <form action="/procesar-venta" method="POST">
+          <div class="grupo-input">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Nombre" required>
+          </div>
+          
+          <div class="grupo-input">
+            <label for="apellido">Apellido</label>
+            <input type="text" id="apellido" name="apellido" placeholder="Apellido" required>
+          </div>
+          
+          <div class="grupo-input">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="E-mail" required>
+          </div>
+          
+          <div class="grupo-input">
+            <label for="telefono">Teléfono</label>
+            <div class="input-telefono">
+              <!-- Aquí podrías usar una librería como intl-tel-input para la bandera -->
+              <select name="codigo_pais">
+                 <option value="+593">🇪🇨 +593</option>
+                 <!-- Más opciones... -->
+              </select>
+              <input type="tel" id="telefono" name="telefono" placeholder="Teléfono de contacto" required>
+            </div>
+          </div>
+          
+          <div class="grupo-input">
+            <label for="ciudad">Ciudad</label>
+            <input type="text" id="ciudad" name="ciudad" placeholder="Ciudad de donde nos contacta" required>
+          </div>
+          
+          <div class="grupo-input">
+            <label for="tipo_propiedad">Tipo de propiedad</label>
+            <select id="tipo_propiedad" name="tipo_propiedad">
+              <option value="departamento">Departamento</option>
+              <option value="casa">Casa</option>
+              <option value="terreno">Terreno</option>
+            </select>
+          </div>
+          
+          <button type="submit" class="btn-enviar">Enviar</button>
+        </form>
+      </div>
+      
+      <div class="imagen-formulario">
+        <!-- Aquí va la imagen de la pareja con el agente -->
+        <img src="pareja-agente.jpg" alt="Asesoría Inmobiliaria">
+      </div>
+    </div>
+  </section>
+  
